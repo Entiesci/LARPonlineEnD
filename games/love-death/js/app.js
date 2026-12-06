@@ -238,7 +238,7 @@
     }
     var hasContinue = !!(state.last || roleDoc);
 
-    return '<div class="view home fade-in">' +
+    return '<div class="view home">' +
       '<div class="home__bg"></div><div class="home__veil"></div>' +
       '<a class="home__back" href="../../index.html">' + I.back + '游戏库</a>' +
       '<div class="home__inner">' +
@@ -265,14 +265,12 @@
   }
 
   /* ---------------- 邀请函 ---------------- */
-  function viewInvitation(page) {
+  function invitationParts(page) {
     var doc = D.docs.invitation;
     var total = pageCount(doc);
-    page = clamp(page, 1, total);
+    page = clamp(page || 1, 1, total);
     var p = doc.pages[page - 1];
-    var isLast = page === total;
     var showOrig = state.mode === 'orig' || (p.kind === 'cover' && state.mode !== 'text');
-
     var body;
     if (showOrig) {
       body = '<figure class="letter__photo" data-action="zoom" data-src="' + p.img + '">' +
@@ -286,22 +284,64 @@
     } else {
       body = '<div class="prose">' + blocksHtml(p, { plain: true }) + '</div>';
     }
+    return {
+      doc: doc, total: total, page: page, p: p, body: body,
+      cls: 'letter' + (p.kind === 'cover' && !showOrig ? ' letter--cover' : '')
+    };
+  }
 
-    return '<div class="view flow fade-in">' +
-      topbar('邀请函 & 游戏指引', page + ' / ' + total, {
-        actions: '<button class="iconbtn" data-action="toggle-mode" aria-label="切换原件">' + I.eye + '</button>' +
-          '<button class="iconbtn" data-action="toc" aria-label="目录">' + I.toc + '</button>'
-      }) +
-      '<div class="letter' + (p.kind === 'cover' && !showOrig ? ' letter--cover' : '') + '">' + body + '</div>' +
-      '<div class="letter__foot">' +
-      '<button class="navbtn" data-action="page" data-page="' + (page - 1) + '"' + (page === 1 ? ' disabled' : '') + '>' + I.back + '上一页</button>' +
+  function invitationFootHtml(page, total) {
+    var isLast = page === total;
+    return '<button class="navbtn" data-action="page" data-page="' + (page - 1) + '"' + (page === 1 ? ' disabled' : '') + '>' + I.back + '上一页</button>' +
       pagerDots(total, page, total) +
       (isLast
         ? '<button class="navbtn" data-action="go" data-href="#/roles">选择角色' + I.next + '</button>'
-        : '<button class="navbtn" data-action="page" data-page="' + (page + 1) + '">下一页' + I.next + '</button>') +
-      '</div>' +
-      (isLast ? '<div class="letter__cta"><button class="btn btn--primary" data-action="go" data-href="#/roles">我已读完邀请函<span class="btn__sub">选择你的角色，进入剧本</span></button></div>' : '') +
+        : '<button class="navbtn" data-action="page" data-page="' + (page + 1) + '">下一页' + I.next + '</button>');
+  }
+
+  function invitationCtaHtml(page, total) {
+    if (page !== total) return '';
+    return '<div class="letter__cta"><button class="btn btn--primary" data-action="go" data-href="#/roles">我已读完邀请函<span class="btn__sub">选择你的角色，进入剧本</span></button></div>';
+  }
+
+  function viewInvitation(page) {
+    var parts = invitationParts(page);
+    return '<div class="view flow" data-view="invitation">' +
+      topbar('邀请函 & 游戏指引', parts.page + ' / ' + parts.total, {
+        actions: '<button class="iconbtn" data-action="toggle-mode" aria-label="切换原件">' + I.eye + '</button>' +
+          '<button class="iconbtn" data-action="toc" aria-label="目录">' + I.toc + '</button>'
+      }) +
+      '<div class="' + parts.cls + '">' + parts.body + '</div>' +
+      '<div class="letter__foot">' + invitationFootHtml(parts.page, parts.total) + '</div>' +
+      invitationCtaHtml(parts.page, parts.total) +
       '</div>';
+  }
+
+  // 翻页时只换内容，顶栏 / 底栏原地不动
+  function updateInvitation(page) {
+    var view = app.querySelector('[data-view="invitation"]');
+    if (!view) return false;
+    var parts = invitationParts(page);
+    var letter = view.querySelector('.letter');
+    if (!letter) return false;
+    letter.className = parts.cls;
+    letter.innerHTML = parts.body;
+    letter.style.animation = 'none';
+    void letter.offsetWidth;
+    letter.style.animation = '';
+    letter.scrollTop = 0;
+    var foot = view.querySelector('.letter__foot');
+    if (foot) foot.innerHTML = invitationFootHtml(parts.page, parts.total);
+    var cta = view.querySelector('.letter__cta');
+    var ctaHtml = invitationCtaHtml(parts.page, parts.total);
+    if (ctaHtml) {
+      if (cta) cta.outerHTML = ctaHtml; else view.insertAdjacentHTML('beforeend', ctaHtml);
+    } else if (cta) {
+      cta.remove();
+    }
+    var meta = view.querySelector('.topbar__meta');
+    if (meta) meta.textContent = parts.page + ' / ' + parts.total;
+    return true;
   }
 
   /* ---------------- 角色选择 ---------------- */
@@ -323,7 +363,7 @@
         '</button>';
     }).join('');
 
-    return '<div class="view flow fade-in">' +
+    return '<div class="view flow">' +
       topbar('选择角色', '2 人本') +
       '<div class="roles">' +
       '<div class="roles__head">' +
@@ -419,36 +459,57 @@
   }
 
   /* ---------------- 阅读器 ---------------- */
+  function readerContentHtml(doc, page) {
+    var p = doc.pages[page - 1];
+    if (state.mode === 'orig') {
+      return '<figure class="pageimg" data-action="zoom" data-src="' + p.img + '">' +
+        '<img src="' + p.img + '" alt="' + esc(doc.title) + ' 第 ' + page + ' 页">' +
+        '<figcaption class="pageimg__hint">点击放大 · 双指缩放</figcaption>' +
+        '</figure>' + pageImagesHtml(p, doc);
+    }
+    if (p.kind === 'cover' || p.kind === 'photo') {
+      return '<figure class="pageimg" data-action="zoom" data-src="' + p.img + '">' +
+        '<img src="' + p.img + '" alt="' + esc(doc.title) + ' 第 ' + page + ' 页">' +
+        '<figcaption class="pageimg__hint">点击放大</figcaption>' +
+        '</figure>' +
+        '<div class="prose" style="margin-top:18px">' + blocksHtml(p, { plain: doc.noRefs }) + '</div>' +
+        pageImagesHtml(p, doc);
+    }
+    if (p.kind === 'blank' || (!(p.blocks || []).length && p.kind !== 'text')) {
+      return '<div style="text-align:center;padding:16vh 0;color:var(--ink-3);font-family:var(--serif);letter-spacing:.3em">' +
+        '<img class="crest" src="assets/art/crest.png" alt="" style="margin:0 auto 16px;opacity:.4">' +
+        '<div>第 ' + page + ' 页</div></div>';
+    }
+    return '<div class="prose">' + blocksHtml(p, { plain: doc.noRefs }) + '</div>' + pageImagesHtml(p, doc);
+  }
+
+  function readerSheetHtml(doc, page) {
+    var p = doc.pages[page - 1];
+    var total = pageCount(doc);
+    return '<div class="sheet__head">' +
+      '<div class="sheet__doc">' + esc(doc.short || doc.title) + '</div>' +
+      '<div class="sheet__no">第 ' + page + ' 页 / 共 ' + total + ' 页</div>' +
+      '</div>' +
+      readerContentHtml(doc, page) +
+      (doc.noRefs ? '' : pageRefsHtml(p));
+  }
+
+  function readerFootHtml(doc, page) {
+    var total = pageCount(doc);
+    return '<button class="navbtn" data-action="page" data-page="' + (page - 1) + '"' + (page === 1 ? ' disabled' : '') + '>' + I.back + '上一页</button>' +
+      '<div class="pager">' +
+      '<button class="navbtn" data-action="toggle-mode" aria-label="切换原文">' + I.eye + '<span>' + (state.mode === 'orig' ? '文字' : '原文') + '</span></button>' +
+      '</div>' +
+      '<button class="navbtn" data-action="page" data-page="' + (page + 1) + '"' + (page === total ? ' disabled' : '') + '>下一页' + I.next + '</button>';
+  }
+
   function viewReader(docId, page) {
     var doc = D.docs[docId];
     if (!doc) { go('#/archive'); return ''; }
     state.currentDoc = docId;
     var total = pageCount(doc);
     page = clamp(page || 1, 1, total);
-    var p = doc.pages[page - 1];
     var pct = total > 1 ? ((page - 1) / (total - 1)) * 100 : 100;
-
-    var content;
-    if (state.mode === 'orig') {
-      content = '<figure class="pageimg" data-action="zoom" data-src="' + p.img + '">' +
-        '<img src="' + p.img + '" alt="' + esc(doc.title) + ' 第 ' + page + ' 页">' +
-        '<figcaption class="pageimg__hint">点击放大 · 双指缩放</figcaption>' +
-        '</figure>' +
-        pageImagesHtml(p, doc);
-    } else if (p.kind === 'cover' || p.kind === 'photo') {
-      content = '<figure class="pageimg" data-action="zoom" data-src="' + p.img + '">' +
-        '<img src="' + p.img + '" alt="' + esc(doc.title) + ' 第 ' + page + ' 页">' +
-        '<figcaption class="pageimg__hint">点击放大</figcaption>' +
-        '</figure>' +
-        '<div class="prose" style="margin-top:18px">' + blocksHtml(p, { plain: doc.noRefs }) + '</div>';
-    } else if (p.kind === 'blank' || (!(p.blocks || []).length && p.kind !== 'text')) {
-      content = '<div style="text-align:center;padding:16vh 0;color:var(--ink-3);font-family:var(--serif);letter-spacing:.3em">' +
-        '<img class="crest" src="assets/art/crest.png" alt="" style="margin:0 auto 16px;opacity:.4">' +
-        '<div>第 ' + page + ' 页</div></div>';
-    } else {
-      content = '<div class="prose">' + blocksHtml(p, { plain: doc.noRefs }) + '</div>' +
-        pageImagesHtml(p, doc);
-    }
 
     var toc = (doc.pages || []).map(function (pp) {
       var label = pp.title || firstLine(pp) || ('第 ' + pp.n + ' 页');
@@ -456,7 +517,7 @@
         '<span>' + String(pp.n).padStart(2, '0') + '</span><span>' + esc(label) + '</span></button>';
     }).join('');
 
-    return '<div class="view reader fade-in">' +
+    return '<div class="view reader" data-doc="' + docId + '">' +
       '<div class="reader__progress" style="width:' + pct + '%"></div>' +
       topbar(doc.title, '', {
         actions: '<button class="iconbtn" data-action="toc" aria-label="目录">' + I.toc + '</button>' +
@@ -465,23 +526,37 @@
       '<div class="reader__body">' +
       '<aside class="reader__aside"><div class="aside__label">目录</div>' + toc + '</aside>' +
       '<div class="reader__main">' +
-      '<div class="sheet-wrap" id="sheetWrap"><article class="sheet" id="sheet">' +
-      '<div class="sheet__head">' +
-      '<div class="sheet__doc">' + esc(doc.short || doc.title) + '</div>' +
-      '<div class="sheet__no">第 ' + page + ' 页 / 共 ' + total + ' 页</div>' +
-      '</div>' +
-      content +
-      (doc.noRefs ? '' : pageRefsHtml(p)) +
-      '</article></div>' +
-      '<div class="reader__foot">' +
-      '<button class="navbtn" data-action="page" data-page="' + (page - 1) + '"' + (page === 1 ? ' disabled' : '') + '>' + I.back + '上一页</button>' +
-      '<div class="pager">' +
-      '<button class="navbtn" data-action="toggle-mode" aria-label="切换原文">' + I.eye + '<span>' + (state.mode === 'orig' ? '文字' : '原文') + '</span></button>' +
-      '</div>' +
-      '<button class="navbtn" data-action="page" data-page="' + (page + 1) + '"' + (page === total ? ' disabled' : '') + '>下一页' + I.next + '</button>' +
-      '</div>' +
+      '<div class="sheet-wrap" id="sheetWrap"><article class="sheet" id="sheet">' + readerSheetHtml(doc, page) + '</article></div>' +
+      '<div class="reader__foot">' + readerFootHtml(doc, page) + '</div>' +
       '</div></div>' +
       '</div>';
+  }
+
+  // 翻页时只换书页，顶栏 / 底栏原地不动
+  function updateReader(docId, page) {
+    var view = app.querySelector('.reader');
+    if (!view || view.getAttribute('data-doc') !== docId) return false;
+    var doc = D.docs[docId];
+    if (!doc) return false;
+    var total = pageCount(doc);
+    page = clamp(page || 1, 1, total);
+    var old = view.querySelector('.sheet');
+    if (!old) return false;
+    var tmp = document.createElement('div');
+    tmp.innerHTML = '<article class="sheet" id="sheet">' + readerSheetHtml(doc, page) + '</article>';
+    old.parentNode.replaceChild(tmp.firstChild, old);
+    var foot = view.querySelector('.reader__foot');
+    if (foot) foot.innerHTML = readerFootHtml(doc, page);
+    var bar = view.querySelector('.reader__progress');
+    if (bar) bar.style.width = (total > 1 ? ((page - 1) / (total - 1)) * 100 : 100) + '%';
+    var items = view.querySelectorAll('.reader__aside .toc-item');
+    for (var i = 0; i < items.length; i++) {
+      items[i].classList.toggle('on', parseInt(items[i].getAttribute('data-page'), 10) === page);
+    }
+    var wrap = view.querySelector('.sheet-wrap');
+    if (wrap) wrap.scrollTop = 0;
+    state.currentDoc = docId;
+    return true;
   }
 
   function firstLine(p) {
@@ -514,7 +589,7 @@
         '</section>';
     }).join('');
 
-    return '<div class="view flow fade-in">' +
+    return '<div class="view flow">' +
       topbar('线索档案', '', { actions: '<button class="iconbtn" data-action="settings" aria-label="设置">' + I.aa + '</button>' }) +
       '<div class="archive">' +
       '<div class="archive__head">' +
@@ -529,7 +604,7 @@
 
   /* ---------------- 剧透门 ---------------- */
   function viewTruthGate() {
-    return '<div class="view flow fade-in">' +
+    return '<div class="view flow">' +
       topbar('真相解析', '剧透警告') +
       '<div class="gate">' +
       '<div class="gate__seal">剧透<br>警告</div>' +
@@ -634,7 +709,19 @@
   function render() {
     var r = parseHash();
     var seg = r.seg;
+    var pageNo = parseInt(r.q.p || '1', 10);
     var view;
+
+    // 同一篇文档翻页：只更新内容，顶栏/底栏不重建（不闪）
+    if (seg[0] === 'read' && updateReader(seg[1], pageNo)) {
+      applyPrefs();
+      remember(seg[1], pageNo);
+      return;
+    }
+    if (seg[0] === 'invitation' && updateInvitation(pageNo)) {
+      applyPrefs();
+      return;
+    }
 
     if (!seg.length) view = viewHome();
     else if (seg[0] === 'invitation') view = viewInvitation(parseInt(r.q.p || '1', 10));
