@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<title>PDF extractor</title>
+<style>body{font:13px/1.5 ui-monospace,monospace;background:#111;color:#ddd;padding:12px}pre{white-space:pre-wrap}#bar{height:8px;background:#333}#bar>i{display:block;height:100%;background:#3f8}</style>
+</head>
+<body>
+<div id="bar"><i style="width:0"></i></div>
+<pre id="log">boot</pre>
+<script src="./pdf.min.js"></script>
+<script>
+const pdfjsLib = window.pdfjsLib;
+pdfjsLib.GlobalWorkerOptions.workerSrc = './pdf.worker.min.js';
+const logEl = document.getElementById('log');
+const barEl = document.querySelector('#bar>i');
+const logs = [];
+function log(msg) {
+  const line = `[${new Date().toISOString().slice(11, 19)}] ${msg}`;
+  logs.push(line);
+  logEl.textContent = logs.slice(-14).join('\n');
+  fetch('/log', { method: 'POST', body: line }).catch(() => {});
+}
+function setProgress(p) { barEl.style.width = (p * 100).toFixed(1) + '%'; }
+
+async function saveFile(relPath, blob) {
+  const r = await fetch('/save?path=' + encodeURIComponent(relPath), { method: 'POST', body: blob });
+  if (!r.ok) throw new Error('save failed ' + relPath);
+  return r.json();
+}
+
+function canvasToBlob(canvas, type, quality) {
+  return new Promise((resolve) => canvas.toBlob((b) => resolve(b), type, quality));
+}
+
+function groupLines(items) {
+  const rows = [];
+  for (const it of items) {
+    if (!it.str || !it.str.trim()) continue;
+    const x = it.transform[4];
+    const y = it.transform[5];
+    const size = Math.hypot(it.transform[2], it.transform[3]) || it.height || 10;
+    const w = it.width || 0;
+    let row = rows.find((r) => Math.abs(r.y - y) <= Math.max(2, size * 0.45));
+    if (!row) { row = { y, items: [] }; rows.push(row); }
+    row.items.push({ x, w, size, str: it.str, font: it.fontName });
+  }
+  rows.sort((a, b) => b.y - a.y);
+  return rows.map((r) => {
+    r.items.sort((a, b) => a.x - b.x);
+    let text = '';
+    let prevEnd = null;
+    for (const it of r.items) {
+      if (prevEnd !== null && it.x - prevEnd > it.size * 0.35 && !/\s$/.test(text)) text += ' ';
+      text += it.str;
+      prevEnd = it.x + it.w;
+    }
+    return {
+      y: Math.round(r.y * 10) / 10,
+      x: Math.round(r.items[0].x * 10) / 10,
+      size: Math.round(r.items[0].size * 10) / 10,
+      text: text.replace(/\s+/g, ' ').trim(),
+      items: r.items.map((it) => ({ x: Math.round(it.x * 10) / 10, w: Math.round(it.w * 10) / 10, s: Math.round(it.size * 10) / 10, t: it.str })),
+    };
+  }).filter((r) => r.text.length);
+}
+
+async function getObj(page, id) {
+  return new Promise((resolve) => {
+    let done = false;
+    const t = setTimeout(() => { if (!done) { done = true; resolve(null); } }, 3000);
+    try {
+      page.objs.get(id, (obj) => { if (!done) { done = true; clearTimeout(t); resolve(obj); } });
+    } catch { if (!done) { done = true; clearTimeout(t); resolve(null); } }
+  });
+}
+
+function imageToCanvas(img) {
+  if (!img || !img.width || !img.height) return null;
+  const canvas = document.createElement('canvas');
+  canvas.width = img.width; canvas.height = img.height;
+  const ctx = canvas.getContext('2d');
+  const data = img.data || img.bitmap;
+  if (data) {
+    const c = document.createElement('canvas');
+    c.width = img.width; c.height = img.height;
+    const cx = c.getContext('2d');
+    let arr;
+    if (data instanceof Uint8ClampedArray || data instanceof Uint8Array) arr = new Uint8ClampedArray(data);
+    else return null;
+    if (img.kind === 1 || arr.length === img.width * img.height * 3) {
+      // RGB
+      const rgba = new Uint8ClampedArray(img.width * img.height * 4);
+      for (let i = 0, j = 0; i < rgba.length; i += 4, j += 3) { rgba[i] = arr[j]; rgba[i + 1] = arr[j + 1]; rgba[i + 2] = arr[j + 2]; rgba[i + 3] = 255; }
+      cx.putImageData(new ImageData(rgba, img.width, img.height), 0, 0);
+    } else {
+      cx.putImageData(new ImageData(arr, img.width, img.height), 0, 0);
+    }
+    return c;
+  }
+  return null;
+}
+
+async function extractOne(file) {
+  const slug = file.slug.replace(/[^\w\u4e00-\u9fa5.-]+/g, '_');
+  const t0 = performance.now();
+  const buf = await (await fetch(file.url)).arrayBuffer();
+  const pdf = await pdfjsLib.getDocument({ data: buf, isEvalSupported: false }).promise;
+  const doc = { file: file.rel, slug, pages: [], meta: pdf.getMetadata ? null : null };
+  const pageDir = 'pages/' + slug;
+  const imgDir = 'img/' + slug;
+  for (let n = 1; n <= pdf.numPages; n++) {
+    const page = await pdf.getPage(n);
+    const vp1 = page.getViewport({ scale: 1 });
+    const tc = await page.getTextContent();
+    const lines = groupLines(tc.items);
+    const text = lines.map((l) => l.text).join('\n');
+    const scale = Math.min(2.2, Math.max(1.2, 1100 / vp1.width));
+    const vp = page.getViewport({ scale });
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.ceil(vp.width); canvas.height = Math.ceil(vp.height);
+    const ctx = canvas.getContext('2d', { alpha: false });
+    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+    await page.render({ canvasContext: ctx, viewport: vp }).promise;
+    const pageName = pageDir + '/p' + String(n).padStart(2, '0') + '.jpg';
+    await saveFile(pageName, await canvasToBlob(canvas, 'image/jpeg', 0.82));
+
+    // embedded images
+    const imgs = [];
+    try {
+      const ops = await page.getOperatorList();
+      const seen = new Set();
+      for (let i = 0; i < ops.fnArray.length; i++) {
+        const fn = ops.fnArray[i];
+        if (fn !== pdfjsLib.OPS.paintImageXObject && fn !== pdfjsLib.OPS.paintJpegXObject) continue;
+        const id = ops.argsArray[i][0];
+        if (typeof id !== 'string' || seen.has(id)) continue;
+        seen.add(id);
+        const obj = await getObj(page, id);
+        if (!obj || !obj.width || !obj.height || obj.width < 60 || obj.height < 60) continue;
+        const c = imageToCanvas(obj);
+        if (!c) continue;
+        const name = imgDir + '/p' + String(n).padStart(2, '0') + '-' + imgs.length + '.png';
+        await saveFile(name, await canvasToBlob(c, 'image/png'));
+        imgs.push({ src: name, w: c.width, h: c.height });
+      }
+    } catch (e) { /* ignore */ }
+
+    doc.pages.push({ page: n, width: Math.round(vp1.width), height: Math.round(vp1.height), image: pageName, text, lines, images: imgs });
+    page.cleanup();
+  }
+  await pdf.destroy();
+  await saveFile('json/' + slug + '.json', new Blob([JSON.stringify(doc)], { type: 'application/json' }));
+  log(`done ${file.rel} pages=${doc.pages.length} chars=${doc.pages.reduce((a, p) => a + p.text.length, 0)} ${Math.round(performance.now() - t0)}ms`);
+  return doc;
+}
+
+(async () => {
+  try {
+    const manifest = await (await fetch('/manifest')).json();
+    const files = manifest.files.filter((f) => /\.pdf$/i.test(f.rel));
+    log('manifest ' + files.length + ' pdfs');
+    let i = 0;
+    for (const f of files) {
+      try { await extractOne(f); }
+      catch (e) { log('FAIL ' + f.rel + ' :: ' + (e && e.message)); }
+      i++;
+      setProgress(i / files.length);
+    }
+    log('ALL DONE');
+    document.title = 'DONE';
+  } catch (e) {
+    log('FATAL ' + (e && e.stack || e));
+  }
+})();
+</script>
+</body>
+</html>

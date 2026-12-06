@@ -1,0 +1,98 @@
+{
+  "doc": "invitation",
+  "title": "邀请函 & 游戏指引",
+  "pages": [
+    {
+      "n": 1,
+      "kind": "cover",
+      "title": "邀请函",
+      "blocks": [
+        { "type": "quote", "text": "爱 死 庄 园" },
+        { "type": "quote", "text": "Invitation" },
+        { "type": "h1", "text": "邀请函" }
+      ],
+      "refs": []
+    },
+    {
+      "n": 2,
+      "kind": "text",
+      "title": "爱死庄园",
+      "blocks": [
+        { "type": "h2", "text": "爱死庄园" },
+        { "type": "quote", "text": "死亡如影随形，是每一个家族成员都难逃的宿命。" },
+        { "type": "quote", "text": "唯有一生忠贞的爱，" },
+        { "type": "quote", "text": "能将两个相爱的人的姓名，永远连接在一起。" },
+        { "type": "p", "text": "请先阅读此邀请函内容，然后开始游戏。" }
+      ],
+      "refs": []
+    },
+    {
+      "n": 3,
+      "kind": "text",
+      "title": "游戏配件",
+      "blocks": [
+        { "type": "p", "text": "游戏人数：2人" },
+        { "type": "p", "text": "游戏时长：1.5H" },
+        { "type": "h2", "text": "游戏配件" },
+        { "type": "list", "text": "1. 爱死庄园邀请函" },
+        { "type": "list", "text": "2. 角色剧本袋 X2" },
+        { "type": "list", "text": "【爱丽丝角色剧本散页 X13】" },
+        { "type": "list", "text": "【爱德华角色剧本散页 X11】" },
+        { "type": "list", "text": "3. 真相解析 & 游戏番外小册子 X1" },
+        { "type": "list", "text": "4. 爱丽丝记忆碎片 X7" },
+        { "type": "list", "text": "爱德华记忆碎片 X7" },
+        { "type": "list", "text": "5. 人物口供卡 X13" },
+        { "type": "list", "text": "6. 灵堂密室现场照片 X1" },
+        { "type": "list", "text": "灵堂外痕迹照片 X1" },
+        { "type": "list", "text": "7. 爱德华的教会洗礼文书 X1" },
+        { "type": "list", "text": "8. 【爱德华的书信 X1】" },
+        { "type": "list", "text": "【爱丽丝的书信 X1】" },
+        { "type": "list", "text": "9. 人物初相识折立卡 X1" },
+        { "type": "list", "text": "10. 庄园密探 X2" },
+        { "type": "list", "text": "11. 双人精美海报 X1" }
+      ],
+      "refs": [
+        { "label": "爱丽丝角色剧本散页", "doc": "alice-script", "page": 1 },
+        { "label": "爱德华角色剧本散页", "doc": "edward-script", "page": 1 },
+        { "label": "真相解析", "doc": "truth", "page": 1 },
+        { "label": "爱丽丝记忆碎片", "doc": "alice-memory", "page": 1 },
+        { "label": "爱德华记忆碎片", "doc": "edward-memory", "page": 1 },
+        { "label": "灵堂密室现场照片", "doc": "photo-room", "page": 1 },
+        { "label": "灵堂外痕迹照片", "doc": "photo-outer", "page": 1 },
+        { "label": "爱德华的教会洗礼文书", "doc": "edward-baptism", "page": 1 },
+        { "label": "爱德华的书信", "doc": "edward-letter", "page": 1 },
+        { "label": "爱丽丝的书信", "doc": "alice-letter", "page": 1 }
+      ]
+    },
+    {
+      "n": 4,
+      "kind": "text",
+      "title": "游戏准备",
+      "blocks": [
+        { "type": "h1", "text": "游戏准备" },
+        { "type": "h2", "text": "第一步 选择角色" },
+        { "type": "p", "text": "请玩家自由选择【爱丽丝】or【爱德华】的角色剧本袋，然后检查剧本袋中的剧本内容。" },
+        { "type": "p", "text": "*剧本为散页形式，请先检查序号是否完整，以免缺页影响游戏体验。【爱丽丝】序号为01~13页，【爱德华】序号为01~11页。" },
+        { "type": "p", "text": "*【爱丽丝】适合喜欢探索和体验角色感情线的玩家，【爱德华】适合擅长角色扮演的玩家，可以根据自己的喜好选择剧本，以获得更好的游戏体验。" },
+        { "type": "p", "text": "分配完角色后，两位玩家分别拿取各自的【记忆碎片】放在自己面前。【记忆碎片】上有对应的角色名，检查好不要拿错了哦。但此时请不要提前查看。" },
+        { "type": "h2", "text": "第二步 设置道具" },
+        { "type": "p", "text": "1、将【案件口供】按照所属角色分开摆放好，每个角色口供按序号从小到大的顺序叠放。在此注意管家肯特口供卡2张，殓葬师汤姆口供卡4张，神父菲莉普口供3张，傻子园丁口供卡4张。不要提前查看内容，以免影响游戏体验。" },
+        { "type": "p", "text": "2、将其他剩余物料一起放在一旁，方便游戏开始后查看。" },
+        { "type": "h2", "text": "第三步 阅读剧本" },
+        { "type": "p", "text": "请两位玩家开始阅读各自剧本的第1页，了解自己角色的剧情，并充分代入角色视角，开始游戏。" },
+        { "type": "p", "text": "在各自的角色剧本中均有详细流程指引，玩家只需跟随指引，认真演绎角色即可。" },
+        { "type": "quote", "text": "这是一场对游戏玩家逻辑性的挑战，" },
+        { "type": "quote", "text": "更是一场叙诡爱好者的狂欢盛宴。" },
+        { "type": "quote", "text": "请你仔细阅读此游戏流程，一起破解爱死庄园的秘密吧！" }
+      ],
+      "refs": [
+        { "label": "爱丽丝", "doc": "alice-script", "page": 1 },
+        { "label": "爱德华", "doc": "edward-script", "page": 1 },
+        { "label": "管家肯特", "doc": "npc-kent", "page": 1 },
+        { "label": "殓葬师汤姆", "doc": "npc-tom", "page": 1 },
+        { "label": "神父菲莉普", "doc": "npc-philip", "page": 1 },
+        { "label": "傻子园丁", "doc": "npc-gardener", "page": 1 }
+      ]
+    }
+  ]
+}

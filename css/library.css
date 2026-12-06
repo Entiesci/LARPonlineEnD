@@ -1,0 +1,363 @@
+/* ============================================================
+   LARP Online · 游戏库
+   新增游戏只需要在 js/games.js 里加一条，无需改这里
+   ============================================================ */
+
+:root {
+  --bg: #0a0909;
+  --bg-2: #121011;
+  --panel: #171314;
+  --ink: #ece5d8;
+  --ink-2: #bdb1a0;
+  --ink-3: #8b8175;
+  --gold: #c9a86a;
+  --gold-dim: rgba(201, 168, 106, .55);
+  --line: rgba(201, 168, 106, .18);
+  --line-soft: rgba(201, 168, 106, .1);
+  --red: #a5222b;
+  --shadow: 0 24px 70px rgba(0, 0, 0, .6);
+  --serif: "Songti SC", "STSong", "Noto Serif SC", "Source Han Serif SC", "SimSun", "Times New Roman", serif;
+  --sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
+  --safe-b: env(safe-area-inset-bottom, 0px);
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--sans);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+body {
+  background-image:
+    radial-gradient(90% 60% at 50% -10%, rgba(165, 34, 43, .16), transparent 62%),
+    radial-gradient(70% 50% at 100% 0%, rgba(201, 168, 106, .07), transparent 60%),
+    radial-gradient(60% 40% at 0% 100%, rgba(201, 168, 106, .05), transparent 60%);
+  background-attachment: fixed;
+}
+
+a { color: inherit; text-decoration: none; }
+img { max-width: 100%; display: block; }
+
+.wrap {
+  width: 100%;
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+/* ---------- 页头 ---------- */
+.hero {
+  padding: calc(38px + env(safe-area-inset-top, 0px)) 0 26px;
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  gap: 12px;
+}
+
+.hero__crest {
+  width: 46px;
+  height: auto;
+  opacity: .92;
+  filter: drop-shadow(0 4px 16px rgba(0, 0, 0, .6));
+}
+
+.hero__wordmark {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  font-family: var(--sans);
+  font-size: 12px;
+  letter-spacing: .46em;
+  text-transform: uppercase;
+  color: var(--gold);
+  padding-left: .46em;
+}
+
+.hero__title {
+  margin: 2px 0 0;
+  font-family: var(--serif);
+  font-size: clamp(30px, 7.4vw, 46px);
+  font-weight: 600;
+  letter-spacing: .2em;
+  text-indent: .2em;
+  line-height: 1.25;
+  color: #f6efe2;
+}
+
+.hero__sub {
+  margin: 0;
+  max-width: 34em;
+  text-wrap: balance;
+  font-size: 13px;
+  line-height: 2;
+  letter-spacing: .06em;
+  color: var(--ink-3);
+}
+
+.hero__rule {
+  width: 74px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold-dim), transparent);
+  margin: 4px 0 2px;
+}
+
+.hero__stats {
+  display: flex;
+  gap: 18px;
+  flex-wrap: wrap;
+  justify-content: center;
+  font-size: 11px;
+  letter-spacing: .18em;
+  color: var(--ink-3);
+  text-transform: uppercase;
+}
+
+.hero__stats b { color: var(--gold); font-weight: 500; }
+
+/* ---------- 区块标题 ---------- */
+.section {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 8px 0 18px;
+}
+
+.section__title {
+  font-family: var(--serif);
+  font-size: 15px;
+  letter-spacing: .24em;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.section__line { flex: 1; height: 1px; background: var(--line); }
+.section__count { font-size: 11px; letter-spacing: .14em; color: var(--ink-3); }
+
+/* ---------- 游戏卡 ---------- */
+.grid {
+  display: grid;
+  gap: 18px;
+  grid-template-columns: 1fr;
+  padding-bottom: 8px;
+}
+
+@media (min-width: 720px) {
+  .grid { grid-template-columns: 1fr 1fr; gap: 22px; }
+}
+
+.game {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--line-soft);
+  border-radius: 6px;
+  overflow: hidden;
+  background: var(--panel);
+  transition: transform .28s cubic-bezier(.22, .61, .36, 1), border-color .28s, box-shadow .28s;
+}
+
+.game:hover {
+  transform: translateY(-4px);
+  border-color: var(--gold-dim);
+  box-shadow: var(--shadow);
+}
+
+.game__cover {
+  position: relative;
+  aspect-ratio: 16 / 9.4;
+  overflow: hidden;
+  background: #0e0c0d;
+}
+
+.game__cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 32%;
+  transform: scale(1.01);
+  transition: transform .7s ease;
+  filter: saturate(.95);
+}
+
+.game:hover .game__cover img { transform: scale(1.05); }
+
+.game__cover::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(10, 9, 9, .05) 30%, rgba(10, 9, 9, .72) 82%, var(--panel) 100%);
+}
+
+.game__badge {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 2;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 10px;
+  letter-spacing: .16em;
+  color: #f7f0e3;
+  background: rgba(165, 34, 43, .86);
+  border: 1px solid rgba(255, 220, 200, .18);
+  backdrop-filter: blur(6px);
+}
+
+.game__badge--soft {
+  background: rgba(20, 17, 18, .7);
+  color: var(--ink-2);
+  border-color: var(--line);
+}
+
+.game__names {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 2;
+  padding: 0 16px 12px;
+  display: grid;
+  gap: 2px;
+}
+
+.game__title {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: clamp(24px, 6vw, 30px);
+  letter-spacing: .16em;
+  color: #f8f2e6;
+  text-shadow: 0 4px 24px rgba(0, 0, 0, .8);
+}
+
+.game__en {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 11px;
+  letter-spacing: .3em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+
+.game__body {
+  padding: 13px 16px 0;
+  display: grid;
+  gap: 10px;
+}
+
+.game__desc {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.85;
+  letter-spacing: .03em;
+  color: var(--ink-3);
+}
+
+.game__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.chip {
+  padding: 4px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-size: 10.5px;
+  letter-spacing: .1em;
+  color: var(--ink-2);
+  background: rgba(255, 255, 255, .02);
+}
+
+.game__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 13px 16px 14px;
+  margin-top: 2px;
+  border-top: 1px solid var(--line-soft);
+}
+
+.game__cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-family: var(--serif);
+  font-size: 14px;
+  letter-spacing: .14em;
+  color: var(--gold);
+}
+
+.game__cta svg { width: 13px; height: 13px; transition: transform .24s; }
+.game:hover .game__cta svg { transform: translateX(3px); }
+
+.game__progress {
+  font-size: 10.5px;
+  letter-spacing: .1em;
+  color: var(--ink-3);
+}
+
+/* ---------- 敬请期待 ---------- */
+.soon {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 10px;
+  min-height: 220px;
+  padding: 28px 20px;
+  border: 1px dashed var(--line);
+  border-radius: 6px;
+  text-align: center;
+  background: rgba(255, 255, 255, .012);
+}
+
+.soon__plus {
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  color: var(--gold);
+  font-size: 20px;
+  font-family: var(--serif);
+}
+
+.soon__title { font-family: var(--serif); font-size: 15px; letter-spacing: .18em; color: var(--ink-2); }
+.soon__text { font-size: 11.5px; line-height: 1.9; letter-spacing: .06em; color: var(--ink-3); max-width: 20em; }
+
+/* ---------- 页脚 ---------- */
+.foot {
+  margin: 40px 0 0;
+  padding: 26px 0 calc(34px + var(--safe-b));
+  border-top: 1px solid var(--line-soft);
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  text-align: center;
+}
+
+.foot__line { font-size: 11px; line-height: 1.9; letter-spacing: .08em; color: var(--ink-3); }
+.foot__line b { color: var(--ink-2); font-weight: 400; }
+
+/* 进入动画 */
+.fade { animation: fade .45s ease both; }
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+
+.stagger > * { animation: rise .5s cubic-bezier(.22, .61, .36, 1) both; }
+.stagger > *:nth-child(2) { animation-delay: .06s; }
+.stagger > *:nth-child(3) { animation-delay: .12s; }
+.stagger > *:nth-child(4) { animation-delay: .18s; }
+
+@keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}

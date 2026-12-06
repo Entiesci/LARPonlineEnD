@@ -1,0 +1,15 @@
+# 系统 / 编辑器
+Thumbs.db
+desktop.ini
+.DS_Store
+.vscode/
+.idea/
+*.swp
+
+# 临时文件（截图、调试用页面等以 _ 开头）
+_*
+*.tmp
+*.log
+
+# 依赖 / 构建缓存
+node_modules/
