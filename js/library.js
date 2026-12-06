@@ -77,6 +77,7 @@
     '<div class="grid stagger">' + ready.map(cardHtml).join('') + soon + '</div>' +
     '<footer class="foot">' +
     '<div class="foot__line">非公开网站，仅限 Daisy 与 Eric 使用</div>' +
+    '<div class="foot__line foot__sign">EE ❤ DAIDAI</div>' +
     '</footer>' +
     '</div>';
 
