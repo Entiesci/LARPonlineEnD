@@ -71,15 +71,12 @@
     '<div class="hero__wordmark">' + esc(L.meta.site || 'LARP Online') + '</div>' +
     '<h1 class="hero__title">' + esc(L.meta.cn || '剧本杀在线阅读') + '</h1>' +
     '<div class="hero__rule"></div>' +
-    '<p class="hero__sub">' + esc(L.meta.tagline || '') + '<br>' + esc(L.meta.desc || '') + '</p>' +
-    '<div class="hero__stats"><span><b>' + total + '</b> 部作品</span><span>手机 / 电脑</span><span>离线可读</span></div>' +
     '</header>' +
     '<div class="section"><span class="section__title">全部游戏</span><span class="section__line"></span>' +
     '<span class="section__count">' + total + ' 部</span></div>' +
     '<div class="grid stagger">' + ready.map(cardHtml).join('') + soon + '</div>' +
     '<footer class="foot">' +
-    '<div class="foot__line">本站为实体剧本杀的<b>数字阅读版</b>，仅供已购买实体本的玩家使用</div>' +
-    '<div class="foot__line">' + esc(L.meta.site || 'LARP Online') + ' · 把桌上的剧本，装进手机里</div>' +
+    '<div class="foot__line">非公开网站，仅限 Daisy 与 Eric 使用</div>' +
     '</footer>' +
     '</div>';
 

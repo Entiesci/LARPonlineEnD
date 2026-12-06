@@ -7,9 +7,7 @@
 window.LIBRARY = {
   meta: {
     site: 'LARP Online',
-    cn: '剧本杀在线阅读',
-    tagline: '把桌上的剧本，装进手机里。',
-    desc: '实体剧本杀的数字阅读版：邀请函、角色剧本、口供与线索，逐页重排，点一下就跳。'
+    cn: '剧本杀在线阅读'
   },
   games: [
     {
