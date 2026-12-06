@@ -414,7 +414,7 @@ html[data-theme="light"] .home__title { color: #201a15; text-shadow: 0 6px 30px 
   width: 100%;
   max-width: 660px;
   margin: 0 auto;
-  padding: 22px 22px 10px;
+  padding: 22px 22px 96px;
 }
 
 .letter__cover {
@@ -698,11 +698,14 @@ html[data-theme="light"] .home__title { color: #201a15; text-shadow: 0 6px 30px 
   padding: 20px 20px 12px;
   display: flex;
   justify-content: center;
+  align-items: flex-start;
 }
 
 .sheet {
   width: 100%;
   max-width: 680px;
+  /* 页尾留白：避免「返回」浮动按钮压住最后几行 / 本页线索 */
+  padding-bottom: 96px;
   animation: sheetIn .32s cubic-bezier(.22, .61, .36, 1) both;
 }
 
