@@ -69,7 +69,6 @@
     '<header class="hero">' +
     '<img class="hero__crest" src="assets/library/crest.png" alt="">' +
     '<div class="hero__wordmark">' + esc(L.meta.site || 'LARP Online') + '</div>' +
-    '<h1 class="hero__title">' + esc(L.meta.cn || '剧本杀在线阅读') + '</h1>' +
     '<div class="hero__rule"></div>' +
     '</header>' +
     '<div class="section"><span class="section__title">全部游戏</span><span class="section__line"></span>' +
