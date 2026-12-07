@@ -739,6 +739,31 @@ html[data-theme="light"] .home__title { color: #201a15; text-shadow: 0 6px 30px 
   font-variant-numeric: tabular-nums;
 }
 
+/* 口供 / 记忆碎片的卡片编号 */
+.unit-tag {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin: 4px 0 20px;
+  font-family: var(--serif);
+  font-size: 13px;
+  letter-spacing: .26em;
+  text-indent: .26em;
+  color: var(--gold);
+  opacity: .92;
+}
+
+.unit-tag::before,
+.unit-tag::after {
+  content: "";
+  width: 24px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold-dim));
+}
+
+.unit-tag::after { background: linear-gradient(90deg, var(--gold-dim), transparent); }
+
 /* 正文排版 */
 .prose {
   font-family: var(--serif);

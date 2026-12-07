@@ -46,19 +46,19 @@ const DOCS = [
   },
   {
     id: 'npc-gardener', title: '傻子园丁 · 口供', short: '傻子园丁口供', en: 'The Gardener',
-    group: 'npc', tag: '口供', aliases: ['傻子园丁口供', '园丁口供', '傻子园丁']
+    group: 'npc', tag: '口供', unit: '口供', aliases: ['傻子园丁口供', '园丁口供', '傻子园丁']
   },
   {
     id: 'npc-tom', title: '殓葬师汤姆 · 口供', short: '殓葬师汤姆口供', en: 'Tom',
-    group: 'npc', tag: '口供', aliases: ['殓葬师汤姆口供', '汤姆口供', '殓葬师汤姆', '殓葬师']
+    group: 'npc', tag: '口供', unit: '口供', aliases: ['殓葬师汤姆口供', '汤姆口供', '殓葬师汤姆', '殓葬师']
   },
   {
     id: 'npc-philip', title: '神父菲利普 · 口供', short: '神父菲利普口供', en: 'Philip',
-    group: 'npc', tag: '口供', aliases: ['神父菲利普口供', '神父菲莉普口供', '菲利普口供', '菲莉普口供', '神父菲利普', '神父菲莉普']
+    group: 'npc', tag: '口供', unit: '口供', aliases: ['神父菲利普口供', '神父菲莉普口供', '菲利普口供', '菲莉普口供', '神父菲利普', '神父菲莉普']
   },
   {
     id: 'npc-kent', title: '管家肯特 · 口供', short: '管家肯特口供', en: 'Kent',
-    group: 'npc', tag: '口供', aliases: ['管家肯特口供', '肯特口供', '管家肯特']
+    group: 'npc', tag: '口供', unit: '口供', aliases: ['管家肯特口供', '肯特口供', '管家肯特']
   },
   {
     id: 'alice-letter', title: '爱丽丝的书信', short: '爱丽丝的书信', en: 'Letter to Alice',
@@ -184,10 +184,13 @@ for (const meta of DOCS) {
       const cap = typeof it === 'object' ? (it.caption || '') : '';
       return { src: 'assets/pages/' + dir + '/p' + String(num).padStart(2, '0') + '.jpg', caption: cap };
     }).filter(x => fs.existsSync(path.join(SITE, x.src)));
+    let label = '';
+    if (meta.unit) label = (n === 1 ? '封面' : meta.unit + ' ' + (n - 1));
     return {
       n,
       kind: p.kind || 'text',
       title: title.slice(0, 40),
+      label,
       img: 'assets/pages/' + dir + '/p' + String(n).padStart(2, '0') + '.jpg',
       imgs,
       blocks,
@@ -208,6 +211,9 @@ for (const meta of DOCS) {
     if (num) (fragCand[num] = fragCand[num] || []).push(p);
   });
   const frag = {};
+  if (meta.unit) {
+    pages.forEach(pp => { if (pp.n > 1) frag[pp.n - 1] = pp.n; });
+  }
   Object.keys(fragCand).forEach(k => {
     const list = fragCand[k].slice().sort((a, b) => {
       const ca = (a.kind === 'text' ? 10000 : 0) + a.blocks.reduce((s, x) => s + x.x.length, 0);

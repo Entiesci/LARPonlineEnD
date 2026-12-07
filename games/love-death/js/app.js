@@ -104,8 +104,11 @@
       // 数字编号别名：爱德华记忆碎片1 … 7（按碎片编号映射到真实页）
       var base = String(doc.short || doc.title || '').replace(/[·・].*$/, '').replace(/的/g, '');
       if (doc.frag) {
+        var bases = [base].concat(titles.map(function (t) {
+          return String(t).replace(/[·・].*$/, '').replace(/的/g, '');
+        })).filter(Boolean);
         Object.keys(doc.frag).forEach(function (k) {
-          addRef(base + k, id, doc.frag[k]);
+          bases.forEach(function (b) { addRef(b + k, id, doc.frag[k]); });
         });
       } else {
         (doc.pages || []).forEach(function (p) {
@@ -490,6 +493,7 @@
       '<div class="sheet__doc">' + esc(doc.short || doc.title) + '</div>' +
       '<div class="sheet__no">第 ' + page + ' 页 / 共 ' + total + ' 页</div>' +
       '</div>' +
+      (p.label && p.label !== '封面' ? '<div class="unit-tag">' + esc(p.label) + '</div>' : '') +
       readerContentHtml(doc, page) +
       (doc.noRefs ? '' : pageRefsHtml(p));
   }
@@ -512,7 +516,7 @@
     var pct = total > 1 ? ((page - 1) / (total - 1)) * 100 : 100;
 
     var toc = (doc.pages || []).map(function (pp) {
-      var label = pp.title || firstLine(pp) || ('第 ' + pp.n + ' 页');
+      var label = pp.label || pp.title || firstLine(pp) || ('第 ' + pp.n + ' 页');
       return '<button class="toc-item' + (pp.n === page ? ' on' : '') + '" data-action="page" data-page="' + pp.n + '">' +
         '<span>' + String(pp.n).padStart(2, '0') + '</span><span>' + esc(label) + '</span></button>';
     }).join('');
@@ -666,7 +670,7 @@
     if (!doc) return;
     var cur = r.seg[0] === 'read' ? parseInt(r.q.p || '1', 10) : parseInt(r.q.p || '1', 10);
     var items = doc.pages.map(function (pp) {
-      var label = pp.title || firstLine(pp) || ('第 ' + pp.n + ' 页');
+      var label = pp.label || pp.title || firstLine(pp) || ('第 ' + pp.n + ' 页');
       return '<button class="toc-item' + (pp.n === cur ? ' on' : '') + '" data-action="page" data-page="' + pp.n + '">' +
         '<span>' + String(pp.n).padStart(2, '0') + '</span><span>' + esc(label) + '</span></button>';
     }).join('');
