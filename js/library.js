@@ -19,8 +19,15 @@
       var last = JSON.parse(localStorage.getItem(prefix + 'last') || 'null');
       var progress = JSON.parse(localStorage.getItem(prefix + 'progress') || '{}');
       var role = JSON.parse(localStorage.getItem(prefix + 'role') || 'null');
-      if (last && last.page) {
+      var main = game.mainDocs || [];
+      var isMain = function (d) { return d && (!main.length || main.indexOf(d) >= 0); };
+      // 「继续」只跟主文件（角色剧本）的页码
+      if (last && last.page && isMain(last.doc)) {
         return { page: last.page, doc: last.doc, role: role, progress: progress };
+      }
+      var roleDoc = role === 'alice' ? 'alice-script' : role === 'edward' ? 'edward-script' : null;
+      if (roleDoc && progress[roleDoc]) {
+        return { page: progress[roleDoc], doc: roleDoc, role: role, progress: progress };
       }
       if (role) return { page: 1, doc: null, role: role, progress: progress };
     } catch (e) { }

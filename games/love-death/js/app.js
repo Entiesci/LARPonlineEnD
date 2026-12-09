@@ -228,18 +228,13 @@
 
   /* ---------------- 首页 ---------------- */
   function viewHome() {
+    normalizeLast();
     var roleDoc = state.role === 'alice' ? 'alice-script' : state.role === 'edward' ? 'edward-script' : null;
-    var continuePage = 1;
-    var continueLabel = '';
-    if (state.last && D.docs[state.last.doc]) {
-      continuePage = state.last.page || 1;
-      var cd = D.docs[state.last.doc];
-      continueLabel = cd.short + ' · 第 ' + continuePage + ' 页';
-    } else if (roleDoc) {
-      continuePage = state.progress[roleDoc] || 1;
-      continueLabel = D.docs[roleDoc].short + ' · 第 ' + continuePage + ' 页';
-    }
-    var hasContinue = !!(state.last || roleDoc);
+    var lastMain = (state.last && isMainDoc(state.last.doc)) ? state.last : null;
+    var continueDoc = lastMain ? lastMain.doc : roleDoc;
+    var continuePage = lastMain ? (lastMain.page || 1) : (roleDoc ? (state.progress[roleDoc] || 1) : 1);
+    var continueLabel = continueDoc ? (D.docs[continueDoc].short + ' · 第 ' + continuePage + ' 页') : '';
+    var hasContinue = !!continueDoc;
 
     return '<div class="view home">' +
       '<div class="home__bg"></div><div class="home__veil"></div>' +
@@ -260,7 +255,7 @@
       '</div>' +
       '<div class="home__actions">' +
       '<button class="btn btn--primary" data-action="go" data-href="#/invitation">开始游戏<span class="btn__sub">先读邀请函</span></button>' +
-      (hasContinue ? '<button class="btn btn--ghost" data-action="go" data-href="#/read/' + (state.last ? state.last.doc : roleDoc) + '?p=' + continuePage + '">继续阅读<span class="btn__sub">' + esc(continueLabel) + '</span></button>' : '') +
+      (hasContinue ? '<button class="btn btn--ghost" data-action="go" data-href="#/read/' + continueDoc + '?p=' + continuePage + '">继续阅读<span class="btn__sub">' + esc(continueLabel) + '</span></button>' : '') +
       '<button class="btn btn--ghost" data-action="go" data-href="#/archive">线索档案<span class="btn__sub">口供 · 书信 · 照片 · 复盘</span></button>' +
       '<div class="home__foot">双人本《爱死庄园》在线阅读版<br>请勿在游戏结束前翻阅「真相解析」</div>' +
       '</div>' +
@@ -741,11 +736,28 @@
     if (seg[0] === 'read') remember(seg[1], parseInt(r.q.p || '1', 10));
   }
 
-  function remember(docId, page) {
-    state.last = { doc: docId, page: page };
+  // 每篇文档各自记进度；「继续阅读」只跟随主文件（角色剧本）
+  function isMainDoc(docId) {
+    var d = D.docs[docId];
+    return !!(d && d.group === 'roles');
+  }
+
+  // 兼容旧数据：last 若指向非主文件，改回该角色剧本的进度
+  function normalizeLast() {
+    if (!state.last || !state.last.doc || isMainDoc(state.last.doc)) return state.last;
+    var rd = state.role === 'alice' ? 'alice-script' : state.role === 'edward' ? 'edward-script' : null;
+    state.last = rd ? { doc: rd, page: state.progress[rd] || 1 } : null;
     set('last', state.last);
+    return state.last;
+  }
+
+  function remember(docId, page) {
     state.progress[docId] = page;
     set('progress', state.progress);
+    if (isMainDoc(docId)) {
+      state.last = { doc: docId, page: page };
+      set('last', state.last);
+    }
   }
 
   /* ---------------- 交互 ---------------- */
@@ -915,6 +927,8 @@
   /* ---------------- 启动 ---------------- */
   buildRefs();
   applyPrefs();
+
+  normalizeLast();
   window.addEventListener('hashchange', function () {
     render();
     ensureBackPill();

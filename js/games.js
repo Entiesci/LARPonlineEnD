@@ -22,7 +22,8 @@ window.LIBRARY = {
       tags: ['叙诡', '推理', '情感'],
       desc: '一场为爱人准备的葬礼。庄园里的每个人都守着秘密，包括你自己。',
       status: 'ready',
-      progress: 'ld'          // 进度存在 localStorage 的 ld.* 键下
+      progress: 'ld',         // 进度存在 localStorage 的 ld.* 键下
+      mainDocs: ['alice-script', 'edward-script']   // 「继续游戏」只认这些主文件
     }
     /* 下一部：
     {
