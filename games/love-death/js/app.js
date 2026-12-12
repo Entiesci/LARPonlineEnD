@@ -512,8 +512,9 @@
 
     var toc = (doc.pages || []).map(function (pp) {
       var label = pp.label || pp.title || firstLine(pp) || ('第 ' + pp.n + ' 页');
+      var idx = String(pp.n).padStart(2, '0');
       return '<button class="toc-item' + (pp.n === page ? ' on' : '') + '" data-action="page" data-page="' + pp.n + '">' +
-        '<span>' + String(pp.n).padStart(2, '0') + '</span><span>' + esc(label) + '</span></button>';
+        '<span>' + esc(idx) + '</span><span>' + esc(label) + '</span></button>';
     }).join('');
 
     return '<div class="view reader" data-doc="' + docId + '">' +
@@ -666,8 +667,9 @@
     var cur = r.seg[0] === 'read' ? parseInt(r.q.p || '1', 10) : parseInt(r.q.p || '1', 10);
     var items = doc.pages.map(function (pp) {
       var label = pp.label || pp.title || firstLine(pp) || ('第 ' + pp.n + ' 页');
+      var idx = String(pp.n).padStart(2, '0');
       return '<button class="toc-item' + (pp.n === cur ? ' on' : '') + '" data-action="page" data-page="' + pp.n + '">' +
-        '<span>' + String(pp.n).padStart(2, '0') + '</span><span>' + esc(label) + '</span></button>';
+        '<span>' + esc(idx) + '</span><span>' + esc(label) + '</span></button>';
     }).join('');
     openSheet(
       '<div class="sheetpanel__grip"></div>' +

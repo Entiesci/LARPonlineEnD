@@ -177,7 +177,10 @@ for (const meta of DOCS) {
     const blocks = (p.blocks || []).map(normBlock).filter(Boolean);
     let title = (p.title || '').trim() || (blocks.find(b => b.t === 'h1') || {}).x || '';
     title = String(title).replace(/^#+\s*/, '').trim();
-    if (/^\d{1,3}$/.test(title)) title = '';
+    // 纯数字标题 = 剧本页上印的页码（01、02…）：单独记下来，正文里补一个小标题
+    let num = '';
+    if (/^\d{1,3}$/.test(title)) { num = title; title = ''; }
+    if (num && !blocks.some(b => b.t === 'h1' || b.t === 'h2')) blocks.unshift({ t: 'h2', x: num });
     // 页面内嵌照片（把原本单独一页的扫描照片并到文字页里）
     const imgs = (p.images || []).map((it) => {
       const num = typeof it === 'number' ? it : it.n;
@@ -190,6 +193,7 @@ for (const meta of DOCS) {
       n,
       kind: p.kind || 'text',
       title: title.slice(0, 40),
+      num,
       label,
       img: 'assets/pages/' + dir + '/p' + String(n).padStart(2, '0') + '.jpg',
       imgs,
